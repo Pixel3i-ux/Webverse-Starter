@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Report Emergency | SmartRescue AI{% endblock %}
+
+{% block content %}
+
+<section class="report-page">
+
+    <div class="report-heading">
+        <span class="section-label">EMERGENCY REPORTING</span>
+        <h1>Report an Emergency</h1>
+        <p>
+            Provide accurate information so authorities can
+            review the incident and coordinate an appropriate response.
+        </p>
+    </div>
+
+    <div class="report-container">
+
+        <div class="report-info">
+
+            <div class="report-info-icon">🛡️</div>
+
+            <h2>Your Report Can Make a Difference.</h2>
+
+            <p>
+                Share the details of an incident. SmartRescue AI
+                is designed to help analyse reports and support
+                emergency coordination.
+            </p>
+
+            <div class="info-item">
+                <span>🤖</span>
+                <div>
+                    <h3>AI-Powered Analysis</h3>
+                    <p>Reports can be analysed to suggest categories and priorities.</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <span>📍</span>
+                <div>
+                    <h3>Location Information</h3>
+                    <p>Provide the incident location to help identify where assistance may be needed.</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <span>🔒</span>
+                <div>
+                    <h3>Responsible Reporting</h3>
+                    <p>Submit accurate information and avoid sharing unnecessary personal details.</p>
+                </div>
+            </div>
+
+            <div class="report-warning">
+                🚨 For immediate danger, contact official emergency services.
+                In India, call <strong>112</strong>.
+            </div>
+
+        </div>
+
+
+        <div class="report-form-card">
+
+            <div class="form-title">
+                <h2>Incident Details</h2>
+                <p>Fields marked with * are required.</p>
+            </div>
+
+            <form action="#" method="POST" enctype="multipart/form-data">
+
+                <!-- Emergency Category -->
+                <div class="form-group">
+
+                    <label for="category">Emergency Category *</label>
+
+                    <select id="category" name="category" required>
+
+                        <option value="">Select emergency type</option>
+                        <option value="fire">🔥 Fire Emergency</option>
+                        <option value="accident">🚗 Road Accident</option>
+                        <option value="flood">🌊 Flood</option>
+                        <option value="medical">🚑 Medical Emergency</option>
+                        <option value="building_collapse">🏚️ Building Collapse</option>
+                        <option value="crime">🚨 Public Safety Threat</option>
+                        <option value="infrastructure">⚠️ Infrastructure Hazard</option>
+                        <option value="other">Other Emergency</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Incident Description -->
+                <div class="form-group">
+
+                    <label for="description">Describe the Incident *</label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="5"
+                        placeholder="Explain what happened, what you observed, and any immediate risks..."
+                        required></textarea>
+
+                    <small>Provide clear and accurate information.</small>
+
+                </div>
+
+
+                <!-- Location -->
+                <div class="form-group">
+
+                    <label for="location">Incident Location *</label>
+
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        placeholder="Enter area, street, landmark or address"
+                        required>
+
+                </div>
+
+
+                <!-- Image Upload -->
+                <div class="form-group">
+
+                    <label for="image">Upload Incident Photograph</label>
+
+                    <div class="upload-box">
+
+                        <span class="upload-icon">📷</span>
+
+                        <p>Choose an image from your device</p>
+
+                        <input
+                            type="file"
+                            id="image"
+                            name="image"
+                            accept="image/*">
+
+                        <small>Optional. Upload a relevant photograph if safe to do so.</small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Contact Information -->
+                <div class="form-group">
+
+                    <label for="contact">Contact Number (Optional)</label>
+
+                    <input
+                        type="tel"
+                        id="contact"
+                        name="contact"
+                        placeholder="Enter your contact number">
+
+                </div>
+
+
+                <!-- Declaration -->
+                <div class="form-checkbox">
+
+                    <input
+                        type="checkbox"
+                        id="confirmation"
+                        name="confirmation"
+                        required>
+
+                    <label for="confirmation">
+                        I confirm that the information provided is accurate
+                        to the best of my knowledge.
+                    </label>
+
+                </div>
+
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-report-btn">
+                    🚨 Submit Emergency Report
+                </button>
+
+                <p class="form-disclaimer">
+                    This platform does not replace official emergency services.
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
