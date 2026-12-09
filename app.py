@@ -554,6 +554,21 @@ def update_incident_status_admin(incident_code):
     flash(f"Incident status updated to {new_status}.", "success")
     return redirect(url_for("incident_details", incident_code=incident_code))
 
+@app.route("/citizen/dashboard", methods=["GET"])
+@role_required("citizen", "admin")
+def citizen_dashboard():
+    connection = get_db_connection()
+    rows = connection.execute(
+        """
+        SELECT incident_code, category, location_text, priority, status, created_at
+        FROM incidents
+        ORDER BY created_at DESC
+        """
+    ).fetchall()
+    connection.close()
+
+    incidents = [dict(row) for row in rows]
+    return render_template("citizen_dashboard.html", incidents=incidents)
 if __name__ == "__main__":
     initialize_database()
     app.run(debug=True)
