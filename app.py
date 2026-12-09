@@ -424,8 +424,7 @@ def login():
     connection.close()
 
     if user is None or not check_password_hash(user["password_hash"], password):
-        flash("Invalid email or password.", "error")
-        return redirect("/login")
+        return render_template("login.html", error="Invalid email or password.")
 
     # Store user details in secure session
     session.clear()
