@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Submitted - SmartRescue AI</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 480px; width: 90%; text-align: center; }
+        .badge { display: inline-block; background: #e6f4ea; color: #137333; padding: 8px 16px; border-radius: 6px; font-size: 20px; font-weight: bold; margin: 15px 0; }
+        .details { text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0; }
+        .btn { display: inline-block; margin-top: 15px; padding: 10px 20px; background: #0d6efd; color: white; text-decoration: none; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Emergency Report Submitted</h2>
+        <p>Your report has been saved. Please keep this Incident ID to track its status:</p>
+        <div class="badge">{{ incident_code }}</div>
+
+        <div class="details">
+            <p><strong>Category:</strong> {{ category }}</p>
+            <p><strong>Priority:</strong> {{ priority }}</p>
+            <p><strong>Status:</strong> {{ status }}</p>
+            <p><strong>Location:</strong> {{ location }}</p>
+        </div>
+
+        <a href="/report" class="btn">Submit Another Report</a>
+        <a href="/" class="btn" style="background: #6c757d;">Back to Home</a>
+    </div>
+</body>
+</html>

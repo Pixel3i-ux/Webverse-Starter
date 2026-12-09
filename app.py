@@ -63,7 +63,98 @@ def generate_incident_code():
 @app.route("/")
 def home():
     return render_template("index.html")
+@app.route("/report", methods=["GET", "POST"])
+def report_emergency():
+    # If the user just opened the page, show the form
+    if request.method == "GET":
+        return render_template("report.html")
 
+    # If the user clicked Submit (POST), read Member 1's exact form fields
+    category = (request.form.get("category") or "").strip()
+    description = (request.form.get("description") or "").strip()
+    location = (request.form.get("location") or "").strip()
+    contact = (request.form.get("contact") or "").strip()
+    confirmation = request.form.get("confirmation")
+
+    # 1. Validate required fields
+    if not description or not location:
+        return render_template(
+            "report.html",
+            error="Please fill in both the incident description and location."
+        ), 400
+
+    if not confirmation:
+        return render_template(
+            "report.html",
+            error="Please check the confirmation box before submitting."
+        ), 400
+
+    # 2. Safely save uploaded image (if provided)
+    image_path = None
+    if "image" in request.files:
+        file = request.files["image"]
+        if file and file.filename != "":
+            if not allowed_file(file.filename):
+                return render_template(
+                    "report.html",
+                    error="Invalid image format. Please upload PNG, JPG, JPEG, GIF, or WEBP."
+                ), 400
+            safe_name = secure_filename(file.filename)
+            unique_name = f"{uuid.uuid4().hex}_{safe_name}"
+            file.save(os.path.join(app.config["UPLOAD_FOLDER"], unique_name))
+            image_path = f"uploads/{unique_name}"
+
+    # 3. Connect to SQLite & run AI helper (Member 3's integration point)
+    connection = get_db_connection()
+    recent_rows = connection.execute(
+        "SELECT incident_code, description, latitude, longitude FROM incidents ORDER BY created_at DESC LIMIT 20"
+    ).fetchall()
+    recent_incidents = [dict(row) for row in recent_rows]
+
+    ai_result = analyze_incident(
+        description=description,
+        recent_incidents=recent_incidents
+    )
+
+    # Use the user's selected category if provided, otherwise use AI's category
+    final_category = category if category else ai_result.get("category", "Other")
+    final_priority = ai_result.get("priority", "Medium")
+    incident_code = generate_incident_code()
+
+    # 4. Save into SQLite
+    connection.execute(
+        """
+        INSERT INTO incidents (
+            incident_code, reporter_contact, description,
+            category, priority, status, location_text,
+            image_path, is_duplicate, duplicate_of, ai_summary
+        ) VALUES (?, ?, ?, ?, ?, 'Pending', ?, ?, ?, ?, ?)
+        """,
+        (
+            incident_code,
+            contact,
+            description,
+            final_category,
+            final_priority,
+            location,
+            image_path,
+            1 if ai_result.get("is_duplicate") else 0,
+            ai_result.get("duplicate_of"),
+            ai_result.get("ai_summary", "")
+        )
+    )
+    connection.commit()
+    connection.close()
+
+    # 5. Show the success page with the generated Incident ID
+    return render_template(
+        "report_success.html",
+        incident_code=incident_code,
+        category=final_category,
+        priority=final_priority,
+        status="Pending",
+        location=location
+    )
 
 @app.errorhandler(404)
 def page_not_found(error):
