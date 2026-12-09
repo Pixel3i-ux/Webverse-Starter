@@ -354,6 +354,43 @@ def get_stats():
 
 
 # Start application
+
+@app.route("/admin", methods=["GET"])
+def admin_dashboard():
+    connection = get_db_connection()
+
+    # Fetch all incidents, newest first
+    rows = connection.execute(
+        """
+        SELECT incident_code, category, location_text, priority, status, created_at
+        FROM incidents
+        ORDER BY created_at DESC
+        """
+    ).fetchall()
+    connection.close()
+
+    incidents = [dict(row) for row in rows]
+
+    # Calculate dashboard statistics dynamically
+    total_incidents = len(incidents)
+    critical_count = sum(1 for i in incidents if i["priority"] == "Critical")
+    pending_count = sum(1 for i in incidents if i["status"] == "Pending")
+    resolved_count = sum(1 for i in incidents if i["status"] == "Resolved")
+
+    return render_template(
+        "admin.html",
+        total_incidents=total_incidents,
+        critical_count=critical_count,
+        pending_count=pending_count,
+        resolved_count=resolved_count,
+        incidents=incidents
+    )
+
+
+if __name__ == "__main__":
+    initialize_database()
+    app.run(debug=True)
+
 if __name__ == "__main__":
     initialize_database()
     app.run(debug=True)
