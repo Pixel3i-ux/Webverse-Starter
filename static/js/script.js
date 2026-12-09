@@ -24,3 +24,49 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+// =========================================
+// SMARTRESCUE AI - INCIDENT SEARCH & FILTER
+// =========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("incidentSearch");
+    const priorityFilter = document.getElementById("priorityFilter");
+
+    const incidentItems = document.querySelectorAll(".incident-item");
+
+    // Stop if the current page does not contain the dashboard
+    if (!searchInput || !priorityFilter) {
+        return;
+    }
+
+    function filterIncidents() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedPriority = priorityFilter.value.toLowerCase();
+
+        incidentItems.forEach(function (incident) {
+
+            const incidentText = incident.textContent.toLowerCase();
+            const incidentPriority = incident.dataset.priority;
+
+            const matchesSearch = incidentText.includes(searchValue);
+
+            const matchesPriority =
+                selectedPriority === "all" ||
+                incidentPriority === selectedPriority;
+
+            if (matchesSearch && matchesPriority) {
+                incident.style.display = "";
+            } else {
+                incident.style.display = "none";
+            }
+
+        });
+
+    }
+
+    searchInput.addEventListener("input", filterIncidents);
+    priorityFilter.addEventListener("change", filterIncidents);
+
+});

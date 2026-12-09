@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Command Centre | SmartRescue AI{% endblock %}
+
+{% block content %}
+
+<div class="command-center">
+
+    <!-- TOP COMMAND BAR -->
+    <header class="command-header">
+
+        <div class="command-brand">
+            <span class="brand-shield">🛡️</span>
+            <span>SmartRescue <strong>AI</strong></span>
+            <span class="command-label">EMERGENCY OPERATIONS</span>
+        </div>
+
+        <div class="command-status">
+            <span class="live-dot"></span>
+            SYSTEM MONITORING
+        </div>
+
+        <div class="command-user">
+            <div class="admin-avatar">A</div>
+            <div>
+                <strong>Administrator</strong>
+                <small>Control Centre</small>
+            </div>
+        </div>
+
+    </header>
+
+
+    <!-- MAIN THREE-PANEL LAYOUT -->
+    <div class="command-grid">
+
+
+        <!-- LEFT PANEL: INCIDENT QUEUE -->
+        <aside class="command-panel incident-panel">
+
+            <div class="panel-top">
+                <div>
+                    <h2>Incident Queue</h2>
+                    <p>Emergency reports</p>
+                </div>
+
+                <span class="queue-count">
+                    {{ total_incidents | default(0) }}
+                </span>
+            </div>
+
+
+            <div class="incident-filters">
+
+                <input
+                    type="search"
+                    id="incidentSearch"
+                    placeholder="🔍 Search incident..."
+                >
+
+                <select id="priorityFilter">
+                    <option value="all">All Priorities</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+
+            </div>
+
+
+            <div class="incident-list">
+
+                {% for incident in incidents | default([]) %}
+
+                <article class="incident-item"
+                    data-priority="{{ incident.priority | lower }}">
+
+                    <div class="incident-item-top">
+
+                        <span class="incident-category">
+                            {{ incident.category }}
+                        </span>
+
+                        <span class="priority-badge {{ incident.priority | lower }}">
+                            {{ incident.priority }}
+                        </span>
+
+                    </div>
+
+                    <h3>{{ incident.incident_code }}</h3>
+
+                    <p class="incident-location">
+                        📍 {{ incident.location_text }}
+                    </p>
+
+                    <div class="incident-item-bottom">
+
+                        <span class="incident-status">
+                            {{ incident.status }}
+                        </span>
+
+                        <small>{{ incident.created_at }}</small>
+
+                    </div>
+
+                </article>
+
+                {% else %}
+
+                <div class="queue-empty">
+                    <span>📭</span>
+                    <h3>No incidents yet</h3>
+                    <p>New emergency reports will appear here.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="queue-footer">
+                Showing submitted emergency reports
+            </div>
+
+        </aside>
+
+
+
+        <!-- CENTRE PANEL: OPERATIONS MONITOR -->
+        <main class="operations-panel">
+
+            <div class="operations-heading">
+
+                <div>
+                    <span class="section-eyebrow">LIVE OPERATIONS</span>
+                    <h1>Emergency Command Centre</h1>
+                    <p>Monitor incidents and support emergency coordination.</p>
+                </div>
+
+                <span class="monitoring-badge">
+                    <span class="live-dot"></span>
+                    Monitoring
+                </span>
+
+            </div>
+
+
+            <!-- STATISTICS -->
+            <section class="operations-stats">
+
+                <div class="operation-stat">
+                    <span class="operation-icon blue">📊</span>
+                    <div>
+                        <small>Total Incidents</small>
+                        <h2>{{ total_incidents | default(0) }}</h2>
+                    </div>
+                </div>
+
+                <div class="operation-stat">
+                    <span class="operation-icon red">🚨</span>
+                    <div>
+                        <small>Critical</small>
+                        <h2>{{ critical_count | default(0) }}</h2>
+                    </div>
+                </div>
+
+                <div class="operation-stat">
+                    <span class="operation-icon orange">⏳</span>
+                    <div>
+                        <small>Pending</small>
+                        <h2>{{ pending_count | default(0) }}</h2>
+                    </div>
+                </div>
+
+                <div class="operation-stat">
+                    <span class="operation-icon green">✓</span>
+                    <div>
+                        <small>Resolved</small>
+                        <h2>{{ resolved_count | default(0) }}</h2>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- MAP AREA -->
+            <section class="map-panel">
+
+                <div class="map-heading">
+
+                    <div>
+                        <h2>Incident Location Map</h2>
+                        <p>Geographical overview of reported emergencies</p>
+                    </div>
+
+                    <span class="map-label">MAP VIEW</span>
+
+                </div>
+
+                <div class="map-placeholder">
+
+                    <div class="map-grid-pattern"></div>
+
+                    <div class="map-message">
+                        <span>📍</span>
+                        <h3>Emergency Location Monitoring</h3>
+                        <p>
+                            Reported incident locations will be
+                            visualised here.
+                        </p>
+                        <small>Interactive map integration pending</small>
+                    </div>
+
+                </div>
+
+                <div class="map-legend">
+
+                    <span><i class="legend-dot critical-dot"></i> Critical</span>
+                    <span><i class="legend-dot high-dot"></i> High</span>
+                    <span><i class="legend-dot medium-dot"></i> Medium</span>
+                    <span><i class="legend-dot low-dot"></i> Low</span>
+
+                </div>
+
+            </section>
+
+
+            <!-- RESPONSE OVERVIEW -->
+            <section class="response-panel">
+
+                <div class="response-heading">
+                    <h2>Response Overview</h2>
+                    <span>INCIDENT MANAGEMENT</span>
+                </div>
+
+                <div class="response-content">
+
+                    <div class="response-icon">🛡️</div>
+
+                    <div>
+                        <h3>Coordinated Emergency Response</h3>
+                        <p>
+                            Review submitted incidents, assess their
+                            urgency and coordinate appropriate action.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+        </main>
+
+
+
+        <!-- RIGHT PANEL: PRIORITY MONITORING -->
+        <aside class="command-panel priority-panel">
+
+            <div class="panel-top">
+
+                <div>
+                    <h2>Priority Monitor</h2>
+                    <p>Incident distribution</p>
+                </div>
+
+                <span class="monitor-icon">⚡</span>
+
+            </div>
+
+
+            <div class="priority-summary">
+
+                <div class="priority-row">
+                    <div>
+                        <span class="priority-indicator critical-indicator"></span>
+                        Critical
+                    </div>
+                    <strong>{{ critical_count | default(0) }}</strong>
+                </div>
+
+                <div class="priority-row">
+                    <div>
+                        <span class="priority-indicator high-indicator"></span>
+                        High
+                    </div>
+                    <strong>{{ high_count | default(0) }}</strong>
+                </div>
+
+                <div class="priority-row">
+                    <div>
+                        <span class="priority-indicator medium-indicator"></span>
+                        Medium
+                    </div>
+                    <strong>{{ medium_count | default(0) }}</strong>
+                </div>
+
+                <div class="priority-row">
+                    <div>
+                        <span class="priority-indicator low-indicator"></span>
+                        Low
+                    </div>
+                    <strong>{{ low_count | default(0) }}</strong>
+                </div>
+
+            </div>
+
+
+            <div class="priority-notice">
+
+                <span>⚠️</span>
+
+                <div>
+                    <h3>Priority Review</h3>
+                    <p>
+                        AI-generated priority recommendations
+                        should be reviewed by authorised personnel.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- SYSTEM INFORMATION -->
+            <div class="system-panel">
+
+                <h2>System Information</h2>
+
+                <div class="system-row">
+                    <span>Platform</span>
+                    <strong>SmartRescue AI</strong>
+                </div>
+
+                <div class="system-row">
+                    <span>Environment</span>
+                    <strong>Development</strong>
+                </div>
+
+                <div class="system-row">
+                    <span>Monitoring</span>
+                    <strong class="system-active">Active</strong>
+                </div>
+
+            </div>
+
+
+            <!-- SAFETY NOTICE -->
+            <div class="emergency-contact">
+
+                <span>🚨</span>
+
+                <h3>Emergency Helpline</h3>
+
+                <strong>112</strong>
+
+                <p>For immediate emergencies in India.</p>
+
+            </div>
+
+        </aside>
+
+
+    </div>
+
+</div>
+
+{% endblock %}
