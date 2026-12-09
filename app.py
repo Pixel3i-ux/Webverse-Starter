@@ -3,7 +3,7 @@ import sqlite3
 import uuid
 from datetime import datetime
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 
@@ -336,25 +336,6 @@ def get_map_incidents():
 
 
 # 6. Analytics / Stats endpoint (Admin Dashboard)
-@app.route("/api/stats", methods=["GET"])
-def get_stats():
-    connection = get_db_connection()
-    total = connection.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
-    by_category = connection.execute("SELECT category, COUNT(*) as count FROM incidents GROUP BY category").fetchall()
-    by_priority = connection.execute("SELECT priority, COUNT(*) as count FROM incidents GROUP BY priority").fetchall()
-    by_status = connection.execute("SELECT status, COUNT(*) as count FROM incidents GROUP BY status").fetchall()
-    connection.close()
-
-    return jsonify({
-        "total_incidents": total,
-        "by_category": {row["category"]: row["count"] for row in by_category},
-        "by_priority": {row["priority"]: row["count"] for row in by_priority},
-        "by_status": {row["status"]: row["count"] for row in by_status}
-    })
-
-
-# Start application
-
 @app.route("/admin", methods=["GET"])
 def admin_dashboard():
     connection = get_db_connection()
@@ -371,9 +352,12 @@ def admin_dashboard():
 
     incidents = [dict(row) for row in rows]
 
-    # Calculate dashboard statistics dynamically
+    # Calculate all dashboard statistics dynamically
     total_incidents = len(incidents)
     critical_count = sum(1 for i in incidents if i["priority"] == "Critical")
+    high_count = sum(1 for i in incidents if i["priority"] == "High")
+    medium_count = sum(1 for i in incidents if i["priority"] == "Medium")
+    low_count = sum(1 for i in incidents if i["priority"] == "Low")
     pending_count = sum(1 for i in incidents if i["status"] == "Pending")
     resolved_count = sum(1 for i in incidents if i["status"] == "Resolved")
 
@@ -381,15 +365,59 @@ def admin_dashboard():
         "admin.html",
         total_incidents=total_incidents,
         critical_count=critical_count,
+        high_count=high_count,
+        medium_count=medium_count,
+        low_count=low_count,
         pending_count=pending_count,
         resolved_count=resolved_count,
         incidents=incidents
     )
 
 
-if __name__ == "__main__":
-    initialize_database()
-    app.run(debug=True)
+@app.route("/admin/incident/<incident_code>", methods=["GET"])
+def incident_details(incident_code):
+    connection = get_db_connection()
+    row = connection.execute(
+        "SELECT * FROM incidents WHERE incident_code = ?",
+        (incident_code,)
+    ).fetchone()
+    connection.close()
+
+    if row is None:
+        return render_template("404.html"), 404
+
+    incident = dict(row)
+    allowed_statuses = ["Pending", "Reviewing", "Dispatched", "Resolved"]
+
+    return render_template(
+        "incident_details.html",
+        incident=incident,
+        allowed_statuses=allowed_statuses
+    )
+
+
+@app.route("/admin/incident/<incident_code>/status", methods=["POST"])
+def update_incident_status_admin(incident_code):
+    new_status = (request.form.get("status") or "").strip()
+    allowed_statuses = {"Pending", "Reviewing", "Dispatched", "Resolved"}
+
+    if new_status not in allowed_statuses:
+        flash("Invalid status selected.", "error")
+        return redirect(url_for("incident_details", incident_code=incident_code))
+
+    connection = get_db_connection()
+    cursor = connection.execute(
+        "UPDATE incidents SET status = ? WHERE incident_code = ?",
+        (new_status, incident_code)
+    )
+    connection.commit()
+    connection.close()
+
+    if cursor.rowcount == 0:
+        return render_template("404.html"), 404
+
+    flash(f"Incident status updated to {new_status}.", "success")
+    return redirect(url_for("incident_details", incident_code=incident_code))
 
 if __name__ == "__main__":
     initialize_database()
