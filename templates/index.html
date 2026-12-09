@@ -1,56 +1,262 @@
 {% extends "base.html" %}
 
-{% block title %}Home | Webverse Starter{% endblock %}
+{% block title %}Home | SmartRescue AI{% endblock %}
 
 {% block content %}
 
+<!-- HERO SECTION -->
 <section class="hero">
 
     <div class="hero-content">
 
-        <span class="badge">WEBVERSE 2026</span>
+        <span class="badge">🛡️ AI-POWERED CRISIS MANAGEMENT</span>
 
-        <h1>Build Something <span>Amazing.</span></h1>
+        <h1>
+            Every Second Matters.<br>
+            Every Response <span>Counts.</span>
+        </h1>
 
         <p>
-            A powerful starting point for turning innovative ideas
-            into real-world solutions.
+            An intelligent emergency response platform designed
+            to help communities report incidents, identify risks,
+            and support faster emergency coordination.
         </p>
 
-        <a href="#features" class="btn">Explore More →</a>
+        <div class="hero-buttons">
+            <a href="#report-emergency" class="btn emergency-btn">
+                🚨 Report an Emergency
+            </a>
+
+            <a href="#how-it-works" class="btn secondary-btn">
+                Explore How It Works →
+            </a>
+        </div>
+
+        <div class="hero-note">
+            <span class="status-dot"></span>
+            Supporting safer and more responsive communities
+        </div>
+
+    </div>
+
+    <div class="hero-visual">
+
+        <div class="visual-card">
+
+            <div class="visual-header">
+                <span>SMARTRESCUE AI</span>
+                <span class="live-indicator">● SYSTEM CONCEPT</span>
+            </div>
+
+            <div class="shield-illustration">🛡️</div>
+
+            <h3>Intelligent Response</h3>
+
+            <p>
+                Report. Analyse. Coordinate.
+            </p>
+
+            <div class="visual-stats">
+
+                <div>
+                    <strong>AI</strong>
+                    <span>Analysis</span>
+                </div>
+
+                <div>
+                    <strong>24/7</strong>
+                    <span>Accessibility</span>
+                </div>
+
+                <div>
+                    <strong>1</strong>
+                    <span>Connected Platform</span>
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
 
 </section>
 
+
+<!-- FEATURES SECTION -->
 <section class="features" id="features">
 
     <div class="section-heading">
-        <h2>Our Foundation</h2>
-        <p>Everything you need to start building.</p>
+
+        <span class="section-label">OUR CAPABILITIES</span>
+
+        <h2>Smarter Technology.<br>Stronger Emergency Response.</h2>
+
+        <p>
+            Technology designed to support better incident
+            management and community safety.
+        </p>
+
     </div>
 
     <div class="feature-grid">
 
         <div class="feature-card">
-            <div class="feature-icon">💻</div>
-            <h3>Modern Design</h3>
-            <p>Clean and responsive user interfaces.</p>
-        </div>
 
-        <div class="feature-card">
-            <div class="feature-icon">⚡</div>
-            <h3>Powerful Backend</h3>
-            <p>Python Flask for application functionality.</p>
-        </div>
-
-        <div class="feature-card">
             <div class="feature-icon">🤖</div>
-            <h3>AI Ready</h3>
-            <p>A foundation for integrating intelligent features.</p>
+
+            <h3>AI Incident Detection</h3>
+
+            <p>
+                Analyse submitted reports and identify the
+                type of emergency using AI-powered classification.
+            </p>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">⚡</div>
+
+            <h3>Smart Priority Assessment</h3>
+
+            <p>
+                Help identify potentially urgent incidents
+                through intelligent priority recommendations.
+            </p>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">📍</div>
+
+            <h3>Location-Based Monitoring</h3>
+
+            <p>
+                Visualise reported incidents on a map to
+                support better situational awareness.
+            </p>
+
         </div>
 
     </div>
+
+</section>
+
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+
+    <div class="section-heading">
+
+        <span class="section-label">SIMPLE PROCESS</span>
+
+        <h2>How SmartRescue AI Works</h2>
+
+        <p>
+            A straightforward process connecting citizens,
+            intelligent analysis, and emergency coordination.
+        </p>
+
+    </div>
+
+    <div class="steps-container">
+
+        <div class="process-step">
+
+            <div class="step-number">01</div>
+
+            <div class="step-icon">📝</div>
+
+            <h3>Report an Incident</h3>
+
+            <p>
+                Citizens submit emergency details and
+                available location information.
+            </p>
+
+        </div>
+
+        <div class="step-arrow">→</div>
+
+        <div class="process-step">
+
+            <div class="step-number">02</div>
+
+            <div class="step-icon">🧠</div>
+
+            <h3>AI Analysis</h3>
+
+            <p>
+                The system analyses the report and suggests
+                an incident category and priority.
+            </p>
+
+        </div>
+
+        <div class="step-arrow">→</div>
+
+        <div class="process-step">
+
+            <div class="step-number">03</div>
+
+            <div class="step-icon">🚑</div>
+
+            <h3>Response Coordination</h3>
+
+            <p>
+                Authorities can review incidents and
+                coordinate appropriate responses.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SAFETY SECTION -->
+<section class="safety-section" id="safety">
+
+    <div class="safety-content">
+
+        <div class="safety-icon">🚨</div>
+
+        <div>
+
+            <span class="section-label">YOUR SAFETY COMES FIRST</span>
+
+            <h2>Facing an Emergency?</h2>
+
+            <p>
+                If you are in immediate danger, contact the
+                appropriate official emergency services.
+                Do not wait for an online report to receive help.
+            </p>
+
+            <strong>Emergency Helpline (India): 112</strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- REPORT SECTION -->
+<section class="report-section" id="report-emergency">
+
+    <h2>Be the First Step Towards a Safer Community.</h2>
+
+    <p>
+        Help improve emergency awareness and incident coordination
+        by reporting problems in your area.
+    </p>
+
+    <a href="#" class="btn emergency-btn">
+        Report an Emergency →
+    </a>
 
 </section>
 

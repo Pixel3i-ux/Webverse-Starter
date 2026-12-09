@@ -5,7 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}Webverse Starter{% endblock %}</title>
+    <meta name="description" content="SmartRescue AI - Intelligent Emergency Response. Safer Communities.">
+
+    <title>{% block title %}SmartRescue AI | Emergency Response{% endblock %}</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
@@ -14,14 +16,25 @@
 <body>
 
     <!-- Navigation Bar -->
-    <header>
+    <header class="site-header">
+
         <nav class="navbar">
-            <a href="/" class="logo">Webverse</a>
+
+            <a href="/" class="logo">
+                <span class="logo-icon">🛡️</span>
+                <span>SmartRescue <strong>AI</strong></span>
+            </a>
 
             <div class="nav-links">
-                <a href="/">Home</a>
+                <a href="/" class="active">Home</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#features">Features</a>
+                <a href="#safety">Safety</a>
+                <a href="#" class="nav-report-btn">Report Emergency</a>
             </div>
+
         </nav>
+
     </header>
 
     <!-- Main Content -->
@@ -31,8 +44,24 @@
     </main>
 
     <!-- Footer -->
-    <footer>
-        <p>Built with ❤️ by Team Webverse</p>
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <a href="/" class="footer-logo">
+                🛡️ SmartRescue AI
+            </a>
+
+            <p>
+                Intelligent Emergency Response. Safer Communities.
+            </p>
+
+            <p class="footer-bottom">
+                © 2026 SmartRescue AI. Built for safer communities.
+            </p>
+
+        </div>
+
     </footer>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
