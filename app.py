@@ -1,8 +1,13 @@
 import os
 import sqlite3
+import uuid
+from datetime import datetime
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify
+from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
+
+from services.ai_bridge import analyze_incident
 
 # Load environment variables
 load_dotenv()
@@ -10,33 +15,31 @@ load_dotenv()
 # Initialize Flask application
 app = Flask(__name__, instance_relative_config=True)
 
-app.config["SECRET_KEY"] = os.getenv(
-    "SECRET_KEY",
-    "development-secret-key"
-)
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "development-secret-key")
+
+# Folder where uploaded emergency photos will be saved
+UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads")
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 # Database location
 DATABASE = os.path.join(app.instance_path, "webverse.db")
 
 
-# Connect to database
+# --- HELPER FUNCTIONS ---
+
 def get_db_connection():
     connection = sqlite3.connect(DATABASE)
     connection.row_factory = sqlite3.Row
     return connection
 
 
-# Initialize database
 def initialize_database():
     os.makedirs(app.instance_path, exist_ok=True)
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     connection = get_db_connection()
-
-    schema_path = os.path.join(
-        app.root_path,
-        "database",
-        "schema.sql"
-    )
+    schema_path = os.path.join(app.root_path, "database", "schema.sql")
 
     with open(schema_path, "r", encoding="utf-8") as file:
         connection.executescript(file.read())
@@ -45,20 +48,221 @@ def initialize_database():
     connection.close()
 
 
-# Homepage
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def generate_incident_code():
+    year = datetime.now().year
+    short_id = uuid.uuid4().hex[:6].upper()
+    return f"SR-{year}-{short_id}"
+
+
+# --- WEB PAGE ROUTES (Member 1 - Frontend) ---
+
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
-# Custom 404 page
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template("404.html"), 404
 
 
+# --- API ROUTES (Used by Frontend, Admin Dashboard & Maps) ---
+
+# 1. Submit a new emergency report
+@app.route("/api/incidents", methods=["POST"])
+def create_incident():
+    # Accept either form data (with photo) or JSON data
+    data = request.form if request.form else (request.get_json(silent=True) or {})
+
+    description = (data.get("description") or "").strip()
+    if not description:
+        return jsonify({"error": "Description is required."}), 400
+
+    reporter_name = (data.get("reporter_name") or "Anonymous").strip()
+    reporter_contact = (data.get("reporter_contact") or "").strip()
+    location_text = (data.get("location_text") or "").strip()
+
+    # Convert latitude and longitude to numbers if provided
+    try:
+        latitude = float(data.get("latitude")) if data.get("latitude") else None
+        longitude = float(data.get("longitude")) if data.get("longitude") else None
+    except ValueError:
+        return jsonify({"error": "Latitude and longitude must be valid numbers."}), 400
+
+    # Safely save uploaded image (if one was attached)
+    image_path = None
+    if "image" in request.files:
+        file = request.files["image"]
+        if file and file.filename != "" and allowed_file(file.filename):
+            safe_name = secure_filename(file.filename)
+            unique_name = f"{uuid.uuid4().hex}_{safe_name}"
+            file.save(os.path.join(app.config["UPLOAD_FOLDER"], unique_name))
+            image_path = f"uploads/{unique_name}"
+
+    connection = get_db_connection()
+
+    # Fetch recent incidents so AI can check for duplicates
+    recent_rows = connection.execute(
+        "SELECT incident_code, description, latitude, longitude FROM incidents ORDER BY created_at DESC LIMIT 20"
+    ).fetchall()
+    recent_incidents = [dict(row) for row in recent_rows]
+
+    # Ask AI helper (Member 3) to classify the emergency
+    ai_result = analyze_incident(
+        description=description,
+        latitude=latitude,
+        longitude=longitude,
+        recent_incidents=recent_incidents
+    )
+
+    incident_code = generate_incident_code()
+
+    # Save everything into SQLite
+    connection.execute(
+        """
+        INSERT INTO incidents (
+            incident_code, reporter_name, reporter_contact, description,
+            category, priority, status, latitude, longitude, location_text,
+            image_path, is_duplicate, duplicate_of, ai_summary
+        ) VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            incident_code,
+            reporter_name,
+            reporter_contact,
+            description,
+            ai_result.get("category", "Other"),
+            ai_result.get("priority", "Medium"),
+            latitude,
+            longitude,
+            location_text,
+            image_path,
+            1 if ai_result.get("is_duplicate") else 0,
+            ai_result.get("duplicate_of"),
+            ai_result.get("ai_summary", "")
+        )
+    )
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "message": "Emergency report submitted successfully!",
+        "incident_code": incident_code,
+        "category": ai_result.get("category", "Other"),
+        "priority": ai_result.get("priority", "Medium"),
+        "is_duplicate": ai_result.get("is_duplicate", False)
+    }), 201
+
+
+# 2. Get all incidents (with optional filters for Admin Dashboard)
+@app.route("/api/incidents", methods=["GET"])
+def get_incidents():
+    category = request.args.get("category")
+    priority = request.args.get("priority")
+    status = request.args.get("status")
+
+    query = "SELECT * FROM incidents WHERE 1=1"
+    params = []
+
+    if category:
+        query += " AND category = ?"
+        params.append(category)
+    if priority:
+        query += " AND priority = ?"
+        params.append(priority)
+    if status:
+        query += " AND status = ?"
+        params.append(status)
+
+    query += " ORDER BY created_at DESC"
+
+    connection = get_db_connection()
+    rows = connection.execute(query, params).fetchall()
+    connection.close()
+
+    return jsonify([dict(row) for row in rows])
+
+
+# 3. Track a single incident by its tracking code
+@app.route("/api/incidents/<incident_code>", methods=["GET"])
+def get_single_incident(incident_code):
+    connection = get_db_connection()
+    row = connection.execute(
+        "SELECT * FROM incidents WHERE incident_code = ?",
+        (incident_code,)
+    ).fetchone()
+    connection.close()
+
+    if row is None:
+        return jsonify({"error": "Incident not found."}), 404
+
+    return jsonify(dict(row))
+
+
+# 4. Update incident status (Admin Dashboard)
+@app.route("/api/incidents/<incident_code>/status", methods=["PATCH"])
+def update_incident_status(incident_code):
+    data = request.get_json(silent=True) or {}
+    new_status = data.get("status")
+
+    allowed_statuses = {"Pending", "Verified", "Dispatched", "Resolved"}
+    if new_status not in allowed_statuses:
+        return jsonify({"error": f"Status must be one of: {', '.join(allowed_statuses)}"}), 400
+
+    connection = get_db_connection()
+    cursor = connection.execute(
+        "UPDATE incidents SET status = ? WHERE incident_code = ?",
+        (new_status, incident_code)
+    )
+    connection.commit()
+    connection.close()
+
+    if cursor.rowcount == 0:
+        return jsonify({"error": "Incident not found."}), 404
+
+    return jsonify({"message": "Status updated!", "incident_code": incident_code, "status": new_status})
+
+
+# 5. Map data endpoint (Member 4 - Maps)
+@app.route("/api/incidents/map", methods=["GET"])
+def get_map_incidents():
+    connection = get_db_connection()
+    rows = connection.execute(
+        """
+        SELECT incident_code, category, priority, status, latitude, longitude, description
+        FROM incidents
+        WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+        ORDER BY created_at DESC
+        """
+    ).fetchall()
+    connection.close()
+
+    return jsonify([dict(row) for row in rows])
+
+
+# 6. Analytics / Stats endpoint (Admin Dashboard)
+@app.route("/api/stats", methods=["GET"])
+def get_stats():
+    connection = get_db_connection()
+    total = connection.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
+    by_category = connection.execute("SELECT category, COUNT(*) as count FROM incidents GROUP BY category").fetchall()
+    by_priority = connection.execute("SELECT priority, COUNT(*) as count FROM incidents GROUP BY priority").fetchall()
+    by_status = connection.execute("SELECT status, COUNT(*) as count FROM incidents GROUP BY status").fetchall()
+    connection.close()
+
+    return jsonify({
+        "total_incidents": total,
+        "by_category": {row["category"]: row["count"] for row in by_category},
+        "by_priority": {row["priority"]: row["count"] for row in by_priority},
+        "by_status": {row["status"]: row["count"] for row in by_status}
+    })
+
+
 # Start application
 if __name__ == "__main__":
     initialize_database()
-
     app.run(debug=True)
