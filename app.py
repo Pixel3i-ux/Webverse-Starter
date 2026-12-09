@@ -3,7 +3,9 @@ import sqlite3
 import uuid
 from datetime import datetime
 
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session
+from functools import wraps
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 
@@ -14,6 +16,7 @@ load_dotenv()
 
 # Initialize Flask application
 app = Flask(__name__, instance_relative_config=True)
+app.secret_key = "smartrescue-secret-key-2026"
 
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "development-secret-key")
 
@@ -336,7 +339,138 @@ def get_map_incidents():
 
 
 # 6. Analytics / Stats endpoint (Admin Dashboard)
+# ==========================================
+# ROLE-BASED ACCESS CONTROL DECORATORS
+# ==========================================
+def login_required(view_func):
+    @wraps(view_func)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please log in to access this page.", "error")
+            return redirect("/login")
+        return view_func(*args, **kwargs)
+    return wrapped_view
+
+
+def role_required(*allowed_roles):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapped_view(*args, **kwargs):
+            if "user_id" not in session:
+                flash("Please log in to access this page.", "error")
+                return redirect("/login")
+            if session.get("user_role") not in allowed_roles:
+                flash("Access denied. You do not have permission to view that page.", "error")
+                return redirect("/")
+            return view_func(*args, **kwargs)
+        return wrapped_view
+    return decorator
+
+
+# ==========================================
+# AUTHENTICATION ROUTES
+# ==========================================
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "GET":
+        return render_template("register.html")
+
+    name = (request.form.get("name") or "").strip()
+    email = (request.form.get("email") or "").strip().lower()
+    password = request.form.get("password") or ""
+
+    if not name or not email or not password:
+        flash("All fields are required.", "error")
+        return redirect("/register")
+
+    if len(password) < 6:
+        flash("Password must be at least 6 characters long.", "error")
+        return redirect("/register")
+
+    # Public registration always creates a citizen account
+    password_hash = generate_password_hash(password)
+    role = "citizen"
+
+    connection = get_db_connection()
+    try:
+        connection.execute(
+            "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
+            (name, email, password_hash, role)
+        )
+        connection.commit()
+    except sqlite3.IntegrityError:
+        connection.close()
+        flash("An account with that email already exists.", "error")
+        return redirect("/register")
+
+    connection.close()
+    flash("Registration successful! Please log in.", "success")
+    return redirect("/login")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+
+    email = (request.form.get("email") or "").strip().lower()
+    password = request.form.get("password") or ""
+
+    connection = get_db_connection()
+    user = connection.execute(
+        "SELECT * FROM users WHERE email = ?",
+        (email,)
+    ).fetchone()
+    connection.close()
+
+    if user is None or not check_password_hash(user["password_hash"], password):
+        flash("Invalid email or password.", "error")
+        return redirect("/login")
+
+    # Store user details in secure session
+    session.clear()
+    session["user_id"] = user["id"]
+    session["user_name"] = user["name"]
+    session["user_email"] = user["email"]
+    session["user_role"] = user["role"]
+
+    flash(f"Welcome back, {user['name']}!", "success")
+
+    if user["role"] == "admin":
+        return redirect("/admin")
+    elif user["role"] == "responder":
+        return redirect("/responder")
+    return redirect("/")
+
+
+@app.route("/logout", methods=["GET", "POST"])
+def logout():
+    session.clear()
+    flash("You have been logged out.", "success")
+    return redirect("/login")
+
+
+# ==========================================
+# RESPONDER DASHBOARD ROUTE (PROTECTED)
+# ==========================================
+@app.route("/responder", methods=["GET"])
+@role_required("responder", "admin")
+def responder_dashboard():
+    connection = get_db_connection()
+    rows = connection.execute(
+        """
+        SELECT * FROM incidents
+        WHERE status IN ('Pending', 'Reviewing', 'Dispatched')
+        ORDER BY created_at DESC
+        """
+    ).fetchall()
+    connection.close()
+
+    incidents = [dict(row) for row in rows]
+    return render_template("responder.html", incidents=incidents)
+
 @app.route("/admin", methods=["GET"])
+@role_required("admin")
 def admin_dashboard():
     connection = get_db_connection()
 
