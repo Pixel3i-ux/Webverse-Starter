@@ -1989,3 +1989,578 @@ body {
     padding-top: 10px;
     border-top: 1px solid #edf0f4;
 }
+/* =====================================
+   SMARTRESCUE AI - LOGIN PAGE
+===================================== */
+
+.auth-section {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 55px 20px;
+    background: #f4f6fa;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 570px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(16, 29, 50, 0.12);
+}
+
+/* LEFT BRAND PANEL */
+
+.auth-brand-panel {
+    background: linear-gradient(145deg, #101d32, #233b5d);
+    color: #ffffff;
+    padding: 55px 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-logo {
+    width: 65px;
+    height: 65px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 22px;
+}
+
+.auth-brand-panel h1 {
+    font-size: 32px;
+    margin-bottom: 28px;
+}
+
+.auth-brand-panel h1 span {
+    color: #e63946;
+}
+
+.auth-brand-panel h2 {
+    font-size: 25px;
+    line-height: 1.4;
+    margin-bottom: 15px;
+}
+
+.auth-brand-panel > p {
+    color: #cbd5e1;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.auth-features {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-size: 14px;
+    color: #e2e8f0;
+}
+
+/* EMERGENCY CONTACT */
+
+.auth-emergency {
+    margin-top: 40px;
+    padding: 18px;
+    border-radius: 12px;
+    background: rgba(230,57,70,0.15);
+    border: 1px solid rgba(230,57,70,0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.auth-emergency span {
+    font-size: 12px;
+    color: #fca5a5;
+}
+
+.auth-emergency strong {
+    font-size: 30px;
+    color: #ffffff;
+}
+
+.auth-emergency small {
+    color: #cbd5e1;
+}
+
+/* RIGHT FORM PANEL */
+
+.auth-form-panel {
+    padding: 65px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #e63946;
+}
+
+.auth-heading h2 {
+    color: #101d32;
+    font-size: 27px;
+    margin: 12px 0;
+}
+
+.auth-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 32px;
+}
+
+/* FORM FIELDS */
+
+.auth-field {
+    margin-bottom: 22px;
+}
+
+.auth-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #233b5d;
+    margin-bottom: 9px;
+}
+
+.auth-field input {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #dce2eb;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+    box-sizing: border-box;
+}
+
+.auth-field input:focus {
+    border-color: #e63946;
+    box-shadow: 0 0 0 3px rgba(230,57,70,0.1);
+}
+
+/* LOGIN BUTTON */
+
+.auth-submit {
+    width: 100%;
+    padding: 15px;
+    background: #e63946;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.auth-submit:hover {
+    background: #c92d39;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(230,57,70,0.2);
+}
+
+/* REGISTER LINK */
+
+.auth-register {
+    text-align: center;
+    margin-top: 27px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.auth-register a {
+    color: #e63946;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-register a:hover {
+    text-decoration: underline;
+}
+
+.auth-security {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f4;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.auth-error {
+    background: #fff0f0;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand-panel {
+        padding: 35px 30px;
+    }
+
+    .auth-brand-panel h2 {
+        font-size: 22px;
+    }
+
+    .auth-form-panel {
+        padding: 40px 30px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .auth-section {
+        padding: 25px 12px;
+    }
+
+    .auth-brand-panel,
+    .auth-form-panel {
+        padding: 30px 22px;
+    }
+
+    .auth-brand-panel h1 {
+        font-size: 27px;
+    }
+
+    .auth-heading h2 {
+        font-size: 23px;
+    }
+
+}
+/* =====================================
+   SMARTRESCUE AI - CITIZEN DASHBOARD
+===================================== */
+
+.citizen-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 45px 25px 70px;
+}
+
+/* HEADER */
+
+.citizen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.dashboard-label {
+    color: #e63946;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.citizen-header h1 {
+    color: #101d32;
+    font-size: 32px;
+    margin: 10px 0;
+}
+
+.citizen-header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.new-report-btn {
+    display: inline-block;
+    background: #e63946;
+    color: white;
+    padding: 13px 22px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: 0.25s;
+    border: none;
+}
+
+.new-report-btn:hover {
+    background: #c92d39;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* STATISTICS */
+
+.citizen-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.citizen-stat-card {
+    background: white;
+    padding: 25px 20px;
+    border-radius: 14px;
+    border: 1px solid #e8edf3;
+    box-shadow: 0 5px 18px rgba(16, 29, 50, 0.04);
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    transition: 0.25s;
+}
+
+.citizen-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(16, 29, 50, 0.08);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    background: #f1f5f9;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.citizen-stat-card span {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.citizen-stat-card h2 {
+    color: #101d32;
+    font-size: 27px;
+    margin-top: 5px;
+}
+
+/* REPORTS SECTION */
+
+.citizen-reports-section {
+    background: white;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    padding: 28px;
+    box-shadow: 0 5px 18px rgba(16, 29, 50, 0.04);
+}
+
+.reports-heading {
+    margin-bottom: 25px;
+}
+
+.reports-heading h2 {
+    color: #101d32;
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.reports-heading p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* TABLE */
+
+.citizen-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.citizen-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.citizen-table th {
+    background: #f7f9fc;
+    color: #64748b;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 15px 13px;
+    white-space: nowrap;
+}
+
+.citizen-table td {
+    padding: 17px 13px;
+    border-bottom: 1px solid #edf0f4;
+    color: #475569;
+    font-size: 13px;
+}
+
+.citizen-table tbody tr:hover {
+    background: #fafbfd;
+}
+
+.citizen-table td strong {
+    color: #233b5d;
+}
+
+/* PRIORITY BADGES */
+
+.priority-badge,
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.priority-badge.critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.priority-badge.high {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.priority-badge.medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.priority-badge.low {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* STATUS BADGES */
+
+.status-badge.pending {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.status-badge.in-progress {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-badge.resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* EMPTY STATE */
+
+.empty-reports {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.empty-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.empty-reports h3 {
+    color: #101d32;
+    margin-bottom: 10px;
+}
+
+.empty-reports p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 420px;
+    margin: 0 auto 22px;
+}
+
+/* SAFETY NOTICE */
+
+.citizen-safety-notice {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 28px;
+    padding: 22px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 13px;
+}
+
+.safety-icon {
+    font-size: 30px;
+}
+
+.citizen-safety-notice h3 {
+    color: #1e3a8a;
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.citizen-safety-notice p {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+
+    .citizen-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .citizen-dashboard {
+        padding: 30px 15px 50px;
+    }
+
+    .citizen-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .citizen-header h1 {
+        font-size: 25px;
+    }
+
+    .citizen-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .citizen-reports-section {
+        padding: 18px;
+    }
+
+    .citizen-safety-notice {
+        align-items: flex-start;
+    }
+
+}

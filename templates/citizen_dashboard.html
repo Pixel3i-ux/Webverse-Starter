@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="citizen-dashboard">
+
+    <!-- DASHBOARD HEADER -->
+    <div class="citizen-header">
+        <div>
+            <span class="dashboard-label">CITIZEN PORTAL</span>
+            <h1>Welcome, {{ user.name|default('Citizen') }} 👋</h1>
+            <p>Monitor your emergency reports and stay updated.</p>
+        </div>
+
+        <a href="{{ url_for('report') }}" class="new-report-btn">
+            + Report Emergency
+        </a>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="citizen-stats">
+
+        <div class="citizen-stat-card">
+            <div class="stat-icon">📋</div>
+            <div>
+                <span>Total Reports</span>
+                <h2>{{ total_incidents|default(0) }}</h2>
+            </div>
+        </div>
+
+        <div class="citizen-stat-card">
+            <div class="stat-icon">⏳</div>
+            <div>
+                <span>Pending</span>
+                <h2>{{ pending_count|default(0) }}</h2>
+            </div>
+        </div>
+
+        <div class="citizen-stat-card">
+            <div class="stat-icon">🚨</div>
+            <div>
+                <span>Under Review</span>
+                <h2>{{ active_count|default(0) }}</h2>
+            </div>
+        </div>
+
+        <div class="citizen-stat-card">
+            <div class="stat-icon">✅</div>
+            <div>
+                <span>Resolved</span>
+                <h2>{{ resolved_count|default(0) }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REPORTS SECTION -->
+    <div class="citizen-reports-section">
+
+        <div class="reports-heading">
+            <div>
+                <h2>My Emergency Reports</h2>
+                <p>Track the progress of emergencies you have reported.</p>
+            </div>
+        </div>
+
+        {% if incidents %}
+
+            <div class="citizen-table-wrapper">
+
+                <table class="citizen-table">
+
+                    <thead>
+                        <tr>
+                            <th>Incident ID</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for incident in incidents %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ incident.incident_code }}</strong>
+                            </td>
+
+                            <td>{{ incident.category }}</td>
+
+                            <td>{{ incident.location_text }}</td>
+
+                            <td>
+                                <span class="priority-badge {{ incident.priority|lower }}">
+                                    {{ incident.priority }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status-badge {{ incident.status|lower|replace(' ', '-') }}">
+                                    {{ incident.status }}
+                                </span>
+                            </td>
+
+                            <td>{{ incident.created_at }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-reports">
+
+                <div class="empty-icon">📭</div>
+
+                <h3>No emergency reports yet</h3>
+
+                <p>
+                    You haven't submitted any emergency reports.
+                    Your submitted reports will appear here.
+                </p>
+
+                <a href="{{ url_for('report') }}" class="new-report-btn">
+                    Report Your First Emergency
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- SAFETY NOTICE -->
+    <div class="citizen-safety-notice">
+        <div class="safety-icon">🛡️</div>
+
+        <div>
+            <h3>Your safety matters</h3>
+            <p>
+                SmartRescue AI helps coordinate emergency responses.
+                For immediate assistance in India, call 112.
+            </p>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

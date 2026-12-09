@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <div class="auth-container">
+
+        <div class="auth-brand-panel">
+
+            <div class="auth-logo">🛡️</div>
+
+            <h1>SmartRescue <span>AI</span></h1>
+
+            <h2>Be prepared. Stay protected.</h2>
+
+            <p>
+                Join our intelligent emergency response platform.
+                Report incidents, monitor updates and help build safer communities.
+            </p>
+
+            <div class="auth-features">
+                <div>✓ Report emergencies easily</div>
+                <div>✓ Track your incident status</div>
+                <div>✓ Receive response updates</div>
+                <div>✓ Help protect your community</div>
+            </div>
+
+            <div class="auth-emergency">
+                <span>Emergency Helpline</span>
+                <strong>112</strong>
+                <small>For immediate assistance in India</small>
+            </div>
+
+        </div>
+
+        <div class="auth-form-panel">
+
+            <div class="auth-heading">
+                <span class="auth-label">CREATE ACCOUNT</span>
+                <h2>Join SmartRescue AI</h2>
+                <p>Create your citizen account to get started.</p>
+            </div>
+
+            {% if error %}
+                <div class="auth-error">{{ error }}</div>
+            {% endif %}
+
+            <form action="{{ url_for('register') }}" method="POST">
+
+                <div class="auth-field">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Re-enter your password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <div class="auth-register">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </div>
+
+            <div class="auth-security">
+                🔒 Your personal information is protected.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
