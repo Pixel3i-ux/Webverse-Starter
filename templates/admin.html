@@ -71,50 +71,81 @@
 
             <div class="incident-list">
 
-                {% for incident in incidents | default([]) %}
+                
+{% for incident in incidents | default([]) %}
 
-                <article class="incident-item"
-                    data-priority="{{ incident.priority | lower }}">
+<article class="incident-item"
+    data-priority="{{ incident.priority | lower }}">
 
-                    <div class="incident-item-top">
+    <!-- Category and Priority -->
+    <div class="incident-item-top">
 
-                        <span class="incident-category">
-                            {{ incident.category }}
-                        </span>
+        <span class="incident-category">
+            {% set category = incident.category | lower %}
 
-                        <span class="priority-badge {{ incident.priority | lower }}">
-                            {{ incident.priority }}
-                        </span>
+            {% if category == 'fire' %}
+                🔥
+            {% elif category == 'road accident' %}
+                🚗
+            {% elif category == 'flood' %}
+                🌊
+            {% elif category == 'medical emergency' %}
+                🚑
+            {% elif category == 'building collapse' %}
+                🏚️
+            {% elif category == 'crime' %}
+                🚨
+            {% else %}
+                ⚠️
+            {% endif %}
 
-                    </div>
+            {{ incident.category }}
+        </span>
 
-                    <h3>{{ incident.incident_code }}</h3>
+        <span class="priority-badge {{ incident.priority | lower }}">
+            {{ incident.priority }}
+        </span>
 
-                    <p class="incident-location">
-                        📍 {{ incident.location_text }}
-                    </p>
+    </div>
 
-                    <div class="incident-item-bottom">
+    <!-- Incident ID -->
+    <h3>{{ incident.incident_code }}</h3>
 
-                        <span class="incident-status">
-                            {{ incident.status }}
-                        </span>
+    <!-- Incident Description -->
+    <p class="incident-description">
+        {{ (incident.description or '')[:110] }}{% if (incident.description or '')|length > 110 %}...{% endif %}
+    </p>
 
-                        <small>{{ incident.created_at }}</small>
+    <!-- Location -->
+    <p class="incident-location">
+        📍 {{ incident.location_text }}
+    </p>
 
-                    </div>
+    <!-- Status and Date -->
+    <div class="incident-item-bottom">
 
-                </article>
+        <span class="incident-status">
+            {{ incident.status }}
+        </span>
 
-                {% else %}
+        <small>{{ incident.created_at }}</small>
 
-                <div class="queue-empty">
-                    <span>📭</span>
-                    <h3>No incidents yet</h3>
-                    <p>New emergency reports will appear here.</p>
-                </div>
+    </div>
 
-                {% endfor %}
+</article>
+
+{% else %}
+
+<div class="queue-empty">
+    <span>📭</span>
+    <h3>No incidents yet</h3>
+    <p>New emergency reports will appear here.</p>
+</div>
+
+{% endfor %}
+
+
+                
 
             </div>
 

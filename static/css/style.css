@@ -1941,3 +1941,51 @@ body {
     }
 
 }
+/* =====================================
+   IMPROVED INCIDENT CARD DESIGN
+===================================== */
+
+.incident-item {
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    background: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.incident-item:hover {
+    border-color: #e63946;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(16, 29, 50, 0.08);
+}
+
+.incident-category {
+    font-size: 14px;
+    font-weight: 700;
+    color: #101d32;
+}
+
+.incident-item h3 {
+    margin: 12px 0 8px;
+    font-size: 13px;
+    color: #233b5d;
+}
+
+.incident-description {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #536174;
+    margin-bottom: 10px;
+}
+
+.incident-location {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.incident-item-bottom {
+    padding-top: 10px;
+    border-top: 1px solid #edf0f4;
+}

@@ -342,12 +342,13 @@ def admin_dashboard():
 
     # Fetch all incidents, newest first
     rows = connection.execute(
-        """
-        SELECT incident_code, category, location_text, priority, status, created_at
-        FROM incidents
-        ORDER BY created_at DESC
-        """
-    ).fetchall()
+    """
+    SELECT incident_code, category, description, location_text,
+           priority, status, created_at
+    FROM incidents
+    ORDER BY created_at DESC
+    """
+).fetchall()
     connection.close()
 
     incidents = [dict(row) for row in rows]
